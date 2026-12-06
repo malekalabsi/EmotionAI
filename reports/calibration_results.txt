@@ -1,0 +1,16 @@
+MODEL CALIBRATION RESULTS
+==================================================
+
+ECE: 0.0266
+Log Loss: 0.2842
+
+CONFIDENCE GROUPS
+--------------------------------------------------
+Confidence: 0.249 | Accuracy: 0.000 | Samples: 5
+Confidence: 0.360 | Accuracy: 0.348 | Samples: 23
+Confidence: 0.446 | Accuracy: 0.436 | Samples: 39
+Confidence: 0.549 | Accuracy: 0.484 | Samples: 64
+Confidence: 0.651 | Accuracy: 0.667 | Samples: 57
+Confidence: 0.755 | Accuracy: 0.545 | Samples: 77
+Confidence: 0.846 | Accuracy: 0.770 | Samples: 74
+Confidence: 0.991 | Accuracy: 0.976 | Samples: 1661

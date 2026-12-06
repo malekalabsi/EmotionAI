@@ -1,0 +1,27 @@
+﻿Actual Emotion,Predicted Emotion,Count
+Love,Joy,33
+Sadness,Joy,27
+Joy,Love,26
+Sadness,Anger,13
+Fear,Surprise,11
+Fear,Anger,9
+Anger,Fear,9
+Surprise,Fear,7
+Anger,Joy,7
+Anger,Sadness,7
+Surprise,Love,5
+Love,Surprise,4
+Fear,Sadness,4
+Joy,Fear,4
+Sadness,Love,3
+Joy,Sadness,3
+Sadness,Fear,3
+Surprise,Joy,2
+Joy,Surprise,2
+Fear,Joy,1
+Joy,Anger,1
+Love,Anger,1
+Love,Sadness,1
+Sadness,Surprise,1
+Surprise,Anger,1
+Surprise,Sadness,1

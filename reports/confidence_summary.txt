@@ -1,0 +1,15 @@
+CONFIDENCE ANALYSIS RESULTS
+==================================================
+
+Total predictions: 2000
+Correct predictions: 1814
+Incorrect predictions: 186
+
+Average confidence - Correct: 0.9589
+Average confidence - Incorrect: 0.6773
+
+Average confidence gap - Correct: 0.9292
+Average confidence gap - Incorrect: 0.4586
+
+High-confidence errors (>= 0.80): 57
+Low-confidence errors (< 0.50): 42
