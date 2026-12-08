@@ -101,11 +101,11 @@ Saravia et al. (2018).
 
 ### Main Application
 
-![EmotionAI application demo](images/emotionai-demo.png)
+![EmotionAI application demo](https://i.ibb.co/JF7FzmbX/emotionai-demo.png)
 
 ### Emotion Probability Distribution
 
-![EmotionAI emotion probabilities](images/emotionai-probabilities.png)
+![EmotionAI emotion probabilities](https://i.ibb.co/393T2XFS/emotionai-probabilities.png)
 
 ## Model Architecture
 
