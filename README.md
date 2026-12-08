@@ -49,16 +49,43 @@ The original dataset contains the following splits:
 
 The dataset source specifies educational and research use. Users should review the original dataset terms before downloading, using, or redistributing the data.
 
-The original CSV files are not included in this repository.
+The original dataset files are not included in this repository.
 
-To reproduce the project, obtain the dataset from its [official Hugging Face page](https://huggingface.co/datasets/dair-ai/emotion) and place the CSV files in the following locations:
+To reproduce the project, download the three Parquet files (`train`, `validation`, and `test`) from the [official Hugging Face dataset page](https://huggingface.co/datasets/dair-ai/emotion).
+
+Place the downloaded files inside the `data/` directory:
 
 ```text
 data/
-├── training.csv
-├── validation.csv
-└── test.csv
+├── train-00000-of-00001.parquet
+├── validation-00000-of-00001.parquet
+└── test-00000-of-00001.parquet
 ```
+
+Make sure the project dependencies have been installed as described in the Requirements section.
+
+Convert the Parquet files into the CSV format expected by the project:
+
+```python
+import pandas as pd
+from pathlib import Path
+
+data_dir = Path("data")
+
+files = {
+    "train-00000-of-00001.parquet": "training.csv",
+    "validation-00000-of-00001.parquet": "validation.csv",
+    "test-00000-of-00001.parquet": "test.csv",
+}
+
+for source, destination in files.items():
+    df = pd.read_parquet(data_dir / source)
+    df.to_csv(data_dir / destination, index=False)
+
+print("Dataset conversion completed successfully.")
+```
+
+After conversion, the `data/` directory should contain `training.csv`, `validation.csv`, and `test.csv`, which are used by the project's data preparation scripts.
 
 The dataset must be obtained and used in accordance with its original terms. This project does not claim ownership of the dataset.
 
@@ -74,11 +101,11 @@ Saravia et al. (2018).
 
 ### Main Application
 
-![EmotionAI application demo](https://i.ibb.co/qM80Y0fj/emotionai-demo.png)
+![EmotionAI application demo](images/emotionai-demo.png)
 
 ### Emotion Probability Distribution
 
-![EmotionAI emotion probabilities](https://i.ibb.co/Z1KB59nV/emotionai-probabilities.png)
+![EmotionAI emotion probabilities](images/emotionai-probabilities.png)
 
 ## Model Architecture
 
@@ -184,7 +211,7 @@ project_EmotionAI/
 └── README.md                     # Project documentation
 ```
 
-**Note:** The `data/` directory and selected error-analysis reports are kept locally and are not included in the Git repository.
+**Note:** The `data/` directory and generated files containing original dataset text (such as `incorrect_predictions.csv` and `incorrect_predictions_with_confidence.csv`) are kept locally and are not included in the repository. Selected model evaluation and analysis reports are included in the repository.
 
 ## Requirements
 
@@ -210,7 +237,7 @@ If the virtual environment already exists, activate it instead of creating it ag
 
 ## Prepare the Data and Tokenizer
 
-Before running the application for the first time, obtain the original dataset as described in the Dataset section and place its CSV files inside `data/`.
+Before running the application for the first time, complete the dataset download and conversion steps described in the Dataset section. Make sure the generated CSV files are available inside `data/`.
 
 Run the following commands from the project root:
 
@@ -221,7 +248,7 @@ python prepare_data.py
 
 These steps generate the cleaned datasets, processed NumPy arrays, and the fitted Tokenizer required by the application and training scripts.
 
-The Tokenizer is generated locally and is not included in this repository. It must be generated using the same dataset and preprocessing procedure corresponding to the saved model.
+The tokenizer is generated locally and is not included in this repository. To ensure compatibility with the saved model, it must be regenerated using the same cleaned training dataset, preprocessing steps, and tokenizer settings used during model training.
 
 ## Run the Application
 
