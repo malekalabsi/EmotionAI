@@ -29,3 +29,9 @@ Thumbs.db
 
 # Logs
 *.log
+# Dataset files (kept locally, not tracked by Git)
+data/
+
+# Reports containing original dataset text
+reports/incorrect_predictions.csv
+reports/incorrect_predictions_with_confidence.csv

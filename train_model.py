@@ -14,7 +14,9 @@ os.environ["NUMEXPR_NUM_THREADS"] = "1"
 # 2. Import libraries
 # -----------------------------------
 
+from pathlib import Path
 import pickle
+
 import numpy as np
 import tensorflow as tf
 
@@ -22,23 +24,49 @@ from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Input, Embedding, LSTM, Dense, Dropout
 from tensorflow.keras.callbacks import EarlyStopping
 
+# Project paths
+BASE_DIR = Path(__file__).resolve().parent
+
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+MODEL_DIR = BASE_DIR / "models"
+
+MODEL_PATH = MODEL_DIR / "emotion_model.keras"
 
 # Limit TensorFlow CPU threads
 tf.config.threading.set_intra_op_parallelism_threads(1)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
+
 # -----------------------------------
 # 3. Load prepared data and tokenizer
 # -----------------------------------
 
-X_train = np.load("data/processed/X_train.npy")
-X_val = np.load("data/processed/X_val.npy")
+required_files = [
+    "X_train.npy",
+    "X_val.npy",
+    "y_train.npy",
+    "y_val.npy",
+    "tokenizer.pkl"
+]
 
-y_train = np.load("data/processed/y_train.npy")
-y_val = np.load("data/processed/y_val.npy")
+for file_name in required_files:
+    file_path = PROCESSED_DIR / file_name
 
-with open("data/processed/tokenizer.pkl", "rb") as file:
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"Required file not found: {file_path}. "
+            "Run prepare_data.py first."
+        )
+
+
+X_train = np.load(PROCESSED_DIR / "X_train.npy")
+X_val = np.load(PROCESSED_DIR / "X_val.npy")
+
+y_train = np.load(PROCESSED_DIR / "y_train.npy")
+y_val = np.load(PROCESSED_DIR / "y_val.npy")
+
+with open(PROCESSED_DIR / "tokenizer.pkl", "rb") as file:
     tokenizer = pickle.load(file)
 
 print("Training data loaded:", X_train.shape)
@@ -59,6 +87,12 @@ EMBEDDING_DIM = 64
 LSTM_UNITS = 64
 DENSE_UNITS = 32
 NUM_CLASSES = 6
+
+if not np.isin(y_train, range(NUM_CLASSES)).all():
+    raise ValueError("Training labels contain invalid class values.")
+
+if not np.isin(y_val, range(NUM_CLASSES)).all():
+    raise ValueError("Validation labels contain invalid class values.")
 
 
 # Check that prepared data matches the model settings.
@@ -149,8 +183,8 @@ history = model.fit(
 # 9. Save the trained model
 # -----------------------------------
 
-os.makedirs("models", exist_ok=True)
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-model.save("models/emotion_model.keras")
+model.save(MODEL_PATH)
 
 print("\nModel saved successfully!")

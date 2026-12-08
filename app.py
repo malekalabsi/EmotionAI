@@ -52,38 +52,50 @@ if st.button("Analyze Emotion", use_container_width=True):
 
     else:
 
-        with st.spinner("Analyzing your text..."):
+        try:
 
-            emotion, confidence, probabilities = predict_emotion(
-                user_text
+            with st.spinner("Analyzing your text..."):
+
+                emotion, confidence, probabilities = predict_emotion(
+                    user_text
+                )
+
+            st.success("Prediction completed!")
+
+            st.divider()
+
+            st.subheader("Prediction Result")
+
+            st.markdown(f"### Predicted Emotion: {emotion}")
+
+            st.metric(
+                label="Model Confidence",
+                value=f"{confidence:.2f}%"
             )
 
-        st.success("Prediction completed!")
+            st.divider()
 
-        st.divider()
+            st.subheader("Emotion Probabilities")
 
-        st.subheader("Prediction Result")
+            for index, probability in enumerate(probabilities):
 
-        st.markdown(f"### Predicted Emotion: {emotion}")
+                emotion_name = LABELS[index]
 
-        st.metric(
-            label="Model Confidence",
-            value=f"{confidence:.2f}%"
-        )
+                percentage = float(probability) * 100
 
-        st.divider()
+                st.write(f"**{emotion_name}: {percentage:.2f}%**")
 
-        st.subheader("Emotion Probabilities")
+                st.progress(float(probability))
 
-        for index, probability in enumerate(probabilities):
+        except (ValueError, TypeError) as error:
 
-            emotion_name = LABELS[index]
+            st.warning(str(error))
 
-            percentage = float(probability) * 100
+        except Exception:
 
-            st.write(f"**{emotion_name}: {percentage:.2f}%**")
-
-            st.progress(float(probability))
+            st.error(
+                "An unexpected error occurred while analyzing the text."
+            )
 
 
 # -----------------------------------
@@ -96,5 +108,13 @@ st.caption(
     "Emotion AI | Built with Python, TensorFlow and Streamlit"
 )
 
-#.\.venv\Scripts\Activate.ps1
-#streamlit run app.py
+
+# -----------------------------------
+# 6. Run instructions
+# -----------------------------------
+
+# Activate environment:
+# .\.venv\Scripts\Activate.ps1
+
+# Run application:
+# streamlit run app.py

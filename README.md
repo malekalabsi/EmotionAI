@@ -23,6 +23,52 @@ A text-classification project that predicts one of six emotions from an English 
 6. Evaluate the baseline model and review its classification errors and confidence behavior.
 7. Run the Streamlit application to test new English sentences.
 
+## Dataset
+
+This project uses the [Emotion Dataset by DAIR.AI](https://huggingface.co/datasets/dair-ai/emotion).
+
+The dataset contains English text samples labeled with six emotions:
+
+- Sadness
+- Joy
+- Love
+- Anger
+- Fear
+- Surprise
+
+The original dataset contains the following splits:
+
+| Split | Original Samples |
+|---|---:|
+| Training | 16,000 |
+| Validation | 2,000 |
+| Test | 2,000 |
+| **Total** | **20,000** |
+
+### Dataset Usage and Attribution
+
+The dataset source specifies educational and research use. Users should review the original dataset terms before downloading, using, or redistributing the data.
+
+The original CSV files are not included in this repository.
+
+To reproduce the project, obtain the dataset from its [official Hugging Face page](https://huggingface.co/datasets/dair-ai/emotion) and place the CSV files in the following locations:
+
+```text
+data/
+├── training.csv
+├── validation.csv
+└── test.csv
+```
+
+The dataset must be obtained and used in accordance with its original terms. This project does not claim ownership of the dataset.
+
+### Dataset Reference
+
+Saravia et al. (2018).
+
+"CARER: Contextualized Affect Representations for Emotion Recognition."
+
+[https://doi.org/10.18653/v1/D18-1404](https://doi.org/10.18653/v1/D18-1404)
 
 ## Application Screenshots
 
@@ -33,7 +79,6 @@ A text-classification project that predicts one of six emotions from an English 
 ### Emotion Probability Distribution
 
 ![EmotionAI emotion probabilities](https://i.ibb.co/Z1KB59nV/emotionai-probabilities.png)
-
 
 ## Model Architecture
 
@@ -101,37 +146,45 @@ This review is small and subjective. It does not establish that the dataset cont
 
 ```text
 project_EmotionAI/
-├── data/
-│   ├── processed/             # NumPy arrays and fitted tokenizer
+├── data/                         # Local data; not tracked by Git
 │   ├── training.csv
 │   ├── validation.csv
 │   ├── test.csv
-│   └── *_clean.csv
+│   ├── *_clean.csv
+│   └── processed/
+│       ├── X_*.npy
+│       ├── y_*.npy
+│       └── tokenizer.pkl
 ├── models/
 │   ├── emotion_model.keras
 │   └── emotion_model_weighted.keras
-├── reports/                   # Evaluation and error-analysis outputs
-├── app.py                     # Streamlit user interface
-├── predict.py                 # Text preprocessing and prediction
-├── explore_data.py            # Dataset exploration
-├── clean_data.py              # Data cleaning
-├── prepare_data.py            # Text preprocessing and data preparation
-├── build_model.py             # Model architecture
-├── train_model.py             # Baseline model training
-├── train_weighted_model.py    # Class-weighted model experiment
-├── evaluate_model.py          # Model evaluation
-├── analyze_errors.py          # Prediction error analysis
-├── confidence_analysis.py     # Prediction confidence analysis
-├── calibration_analysis.py    # Probability calibration analysis
-├── analyze_all_text_lengths.py # Text length analysis
-├── check_prepared_data.py     # Prepared data validation
-├── verify_prepared_data.py   # Label distribution verification
-├── padding_demo.py            # Padding demonstration
-├── text_preprocessing_demo.py # Tokenization demonstration
-├── requirements.txt           # Project dependencies
-├── .gitignore                 # Git ignore rules
-└── README.md                  # Project documentation
+├── images/
+│   ├── emotionai-demo.png
+│   └── emotionai-probabilities.png
+├── reports/                      # Evaluation and analysis outputs
+├── app.py                        # Streamlit user interface
+├── predict.py                    # Text preprocessing and prediction
+├── explore_data.py               # Dataset exploration
+├── clean_data.py                 # Data cleaning
+├── prepare_data.py               # Text preprocessing and data preparation
+├── build_model.py                # Model architecture
+├── train_model.py                # Baseline model training
+├── train_weighted_model.py       # Class-weighted model experiment
+├── evaluate_model.py             # Model evaluation
+├── analyze_errors.py             # Prediction error analysis
+├── confidence_analysis.py        # Prediction confidence analysis
+├── calibration_analysis.py       # Probability calibration analysis
+├── analyze_all_text_lengths.py   # Text length analysis
+├── check_prepared_data.py        # Prepared data validation
+├── verify_prepared_data.py       # Label distribution verification
+├── padding_demo.py               # Padding demonstration
+├── text_preprocessing_demo.py    # Tokenization demonstration
+├── requirements.txt              # Project dependencies
+├── .gitignore                    # Git ignore rules
+└── README.md                     # Project documentation
 ```
+
+**Note:** The `data/` directory and selected error-analysis reports are kept locally and are not included in the Git repository.
 
 ## Requirements
 
@@ -155,13 +208,30 @@ If the virtual environment already exists, activate it instead of creating it ag
 .\.venv\Scripts\Activate.ps1
 ```
 
+## Prepare the Data and Tokenizer
+
+Before running the application for the first time, obtain the original dataset as described in the Dataset section and place its CSV files inside `data/`.
+
+Run the following commands from the project root:
+
+```powershell
+python clean_data.py
+python prepare_data.py
+```
+
+These steps generate the cleaned datasets, processed NumPy arrays, and the fitted Tokenizer required by the application and training scripts.
+
+The Tokenizer is generated locally and is not included in this repository. It must be generated using the same dataset and preprocessing procedure corresponding to the saved model.
+
 ## Run the Application
 
-From the project root, with the virtual environment active:
+After preparing the data and generating the Tokenizer, run:
 
 ```powershell
 streamlit run app.py
 ```
+
+The application uses the baseline model at `models/emotion_model.keras`.
 
 Do not launch `app.py` with the VS Code "Run Python File" button; Streamlit apps should be started with `streamlit run`.
 

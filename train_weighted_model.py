@@ -1,5 +1,6 @@
 
 import os
+from pathlib import Path
 
 # Limit the number of threads to reduce memory usage
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -14,52 +15,25 @@ from sklearn.utils.class_weight import compute_class_weight
 from sklearn.metrics import classification_report
 
 
-# Limit TensorFlow threads
-tf.config.threading.set_intra_op_parallelism_threads(1)
-tf.config.threading.set_inter_op_parallelism_threads(1)
-
-# Set random seed for reproducibility
-tf.keras.utils.set_random_seed(42)
-
-
 # =====================================
-# 1. Load Training and Validation Data
+# 1. Configuration
 # =====================================
 
-print("Loading datasets...")
+BASE_DIR = Path(__file__).resolve().parent
 
-X_train = np.load("data/processed/X_train.npy")
-y_train = np.load("data/processed/y_train.npy")
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+MODEL_DIR = BASE_DIR / "models"
+REPORTS_DIR = BASE_DIR / "reports"
 
-X_val = np.load("data/processed/X_val.npy")
-y_val = np.load("data/processed/y_val.npy")
+BASELINE_MODEL_PATH = MODEL_DIR / "emotion_model.keras"
+WEIGHTED_MODEL_PATH = MODEL_DIR / "emotion_model_weighted.keras"
 
-print("Datasets loaded successfully!")
+REPORT_PATH = REPORTS_DIR / "weighted_model_comparison.txt"
 
-print("Training shape:", X_train.shape)
-print("Validation shape:", X_val.shape)
+NUM_CLASSES = 6
+MAX_LENGTH = 41
 
-
-# =====================================
-# 2. Calculate Class Weights
-# =====================================
-
-print("\nCalculating class weights...")
-
-classes = np.unique(y_train)
-
-weights = compute_class_weight(
-    class_weight="balanced",
-    classes=classes,
-    y=y_train
-)
-
-class_weights = {
-    int(class_id): float(weight)
-    for class_id, weight in zip(classes, weights)
-}
-
-emotion_names = [
+EMOTION_NAMES = [
     "Sadness",
     "Joy",
     "Love",
@@ -68,30 +42,125 @@ emotion_names = [
     "Surprise"
 ]
 
-print("\nClass Weights:")
-
-for class_id, weight in class_weights.items():
-
-    print(
-        f"{emotion_names[class_id]}: {weight:.4f}"
-    )
+EXPECTED_CLASSES = np.arange(NUM_CLASSES)
 
 
 # =====================================
-# 3. Load Original Model
+# 2. Reproducibility and Thread Limits
+# =====================================
+
+tf.config.threading.set_intra_op_parallelism_threads(1)
+tf.config.threading.set_inter_op_parallelism_threads(1)
+
+tf.keras.utils.set_random_seed(42)
+
+
+# =====================================
+# 3. Load Training and Validation Data
+# =====================================
+
+print("Loading datasets...")
+
+required_files = [
+    PROCESSED_DIR / "X_train.npy",
+    PROCESSED_DIR / "y_train.npy",
+    PROCESSED_DIR / "X_val.npy",
+    PROCESSED_DIR / "y_val.npy",
+    BASELINE_MODEL_PATH
+]
+
+for file_path in required_files:
+    if not file_path.is_file():
+        raise FileNotFoundError(
+            f"Required file not found: {file_path}"
+        )
+
+X_train = np.load(PROCESSED_DIR / "X_train.npy")
+y_train = np.load(PROCESSED_DIR / "y_train.npy")
+
+X_val = np.load(PROCESSED_DIR / "X_val.npy")
+y_val = np.load(PROCESSED_DIR / "y_val.npy")
+
+print("Datasets loaded successfully!")
+
+print("Training shape:", X_train.shape)
+print("Validation shape:", X_val.shape)
+
+
+# Validate dataset dimensions
+
+if X_train.ndim != 2 or X_val.ndim != 2:
+    raise ValueError("Input datasets must be 2D arrays.")
+
+if y_train.ndim != 1 or y_val.ndim != 1:
+    raise ValueError("Label datasets must be 1D arrays.")
+
+if X_train.shape[1] != MAX_LENGTH or X_val.shape[1] != MAX_LENGTH:
+    raise ValueError(f"Sequence length must be {MAX_LENGTH}.")
+
+if len(X_train) != len(y_train):
+    raise ValueError("Training samples and labels do not match.")
+
+if len(X_val) != len(y_val):
+    raise ValueError("Validation samples and labels do not match.")
+
+if len(X_train) == 0 or len(X_val) == 0:
+    raise ValueError("Datasets must not be empty.")
+
+if not np.isin(y_train, EXPECTED_CLASSES).all():
+    raise ValueError("Training labels must be between 0 and 5.")
+
+if not np.isin(y_val, EXPECTED_CLASSES).all():
+    raise ValueError("Validation labels must be between 0 and 5.")
+
+if not np.array_equal(np.unique(y_train), EXPECTED_CLASSES):
+    raise ValueError("All six emotion classes must exist in training data.")
+
+
+# =====================================
+# 4. Calculate Class Weights
+# =====================================
+
+print("\nCalculating class weights...")
+
+weights = compute_class_weight(
+    class_weight="balanced",
+    classes=EXPECTED_CLASSES,
+    y=y_train
+)
+
+class_weights = {
+    int(class_id): float(weight)
+    for class_id, weight in zip(EXPECTED_CLASSES, weights)
+}
+
+print("\nClass Weights:")
+
+for class_id, weight in class_weights.items():
+    print(f"{EMOTION_NAMES[class_id]}: {weight:.4f}")
+
+
+# =====================================
+# 5. Load Original Model
 # =====================================
 
 print("\nLoading original model...")
 
 baseline_model = tf.keras.models.load_model(
-    "models/emotion_model.keras"
+    BASELINE_MODEL_PATH
 )
+
+if baseline_model.input_shape[-1] != MAX_LENGTH:
+    raise ValueError("Baseline model input length does not match.")
+
+if baseline_model.output_shape[-1] != NUM_CLASSES:
+    raise ValueError("Baseline model must output six classes.")
 
 print("Original model loaded successfully!")
 
 
 # =====================================
-# 4. Evaluate Original Model on Validation
+# 6. Evaluate Original Model on Validation
 # =====================================
 
 print("\nEvaluating original model on validation data...")
@@ -109,8 +178,8 @@ baseline_y_pred = np.argmax(
 baseline_report = classification_report(
     y_val,
     baseline_y_pred,
-    labels=[0, 1, 2, 3, 4, 5],
-    target_names=emotion_names,
+    labels=EXPECTED_CLASSES,
+    target_names=EMOTION_NAMES,
     digits=4,
     zero_division=0
 )
@@ -120,17 +189,16 @@ print(baseline_report)
 
 
 # =====================================
-# 5. Create a New Model
+# 7. Create a New Model
 # =====================================
 
 print("\nCreating a new model...")
 
-# Clone the original architecture without copying its trained weights
+# Clone architecture without copying trained weights
 weighted_model = tf.keras.models.clone_model(
     baseline_model
 )
 
-# Compile the new model
 weighted_model.compile(
     optimizer="adam",
     loss="sparse_categorical_crossentropy",
@@ -141,7 +209,7 @@ print("New model created successfully!")
 
 
 # =====================================
-# 6. Train with Class Weights
+# 8. Train with Class Weights
 # =====================================
 
 print("\nTraining weighted model...")
@@ -152,7 +220,7 @@ early_stopping = tf.keras.callbacks.EarlyStopping(
     restore_best_weights=True
 )
 
-history = weighted_model.fit(
+weighted_model.fit(
     X_train,
     y_train,
     validation_data=(X_val, y_val),
@@ -165,20 +233,20 @@ history = weighted_model.fit(
 
 
 # =====================================
-# 7. Save New Model
+# 9. Save New Model
 # =====================================
 
-os.makedirs("models", exist_ok=True)
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 weighted_model.save(
-    "models/emotion_model_weighted.keras"
+    WEIGHTED_MODEL_PATH
 )
 
 print("\nWeighted model saved successfully!")
 
 
 # =====================================
-# 8. Evaluate Weighted Model on Validation
+# 10. Evaluate Weighted Model on Validation
 # =====================================
 
 print("\nEvaluating weighted model on validation data...")
@@ -196,8 +264,8 @@ weighted_y_pred = np.argmax(
 weighted_report = classification_report(
     y_val,
     weighted_y_pred,
-    labels=[0, 1, 2, 3, 4, 5],
-    target_names=emotion_names,
+    labels=EXPECTED_CLASSES,
+    target_names=EMOTION_NAMES,
     digits=4,
     zero_division=0
 )
@@ -207,14 +275,14 @@ print(weighted_report)
 
 
 # =====================================
-# 9. Compare Both Models
+# 11. Compare Both Models
 # =====================================
 
 baseline_metrics = classification_report(
     y_val,
     baseline_y_pred,
-    labels=[0, 1, 2, 3, 4, 5],
-    target_names=emotion_names,
+    labels=EXPECTED_CLASSES,
+    target_names=EMOTION_NAMES,
     output_dict=True,
     zero_division=0
 )
@@ -222,8 +290,8 @@ baseline_metrics = classification_report(
 weighted_metrics = classification_report(
     y_val,
     weighted_y_pred,
-    labels=[0, 1, 2, 3, 4, 5],
-    target_names=emotion_names,
+    labels=EXPECTED_CLASSES,
+    target_names=EMOTION_NAMES,
     output_dict=True,
     zero_division=0
 )
@@ -270,13 +338,13 @@ for item in metrics_to_compare:
 
 
 # =====================================
-# 10. Save Comparison Results
+# 12. Save Comparison Results
 # =====================================
 
-os.makedirs("reports", exist_ok=True)
+REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
 with open(
-    "reports/weighted_model_comparison.txt",
+    REPORT_PATH,
     "w",
     encoding="utf-8"
 ) as file:
@@ -290,4 +358,4 @@ with open(
     file.write(weighted_report)
 
 print("\nComparison report saved successfully!")
-print("File: reports/weighted_model_comparison.txt")
+print(f"File: {REPORT_PATH}")

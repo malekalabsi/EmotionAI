@@ -6,6 +6,8 @@ os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
+from pathlib import Path
+
 import numpy as np
 import tensorflow as tf
 
@@ -21,13 +23,33 @@ tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
 # =====================================
-# 1. Load Test Data
+# 1. Project Paths
+# =====================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+MODEL_PATH = BASE_DIR / "models" / "emotion_model.keras"
+REPORTS_DIR = BASE_DIR / "reports"
+
+X_TEST_PATH = PROCESSED_DIR / "X_test.npy"
+Y_TEST_PATH = PROCESSED_DIR / "y_test.npy"
+
+
+# =====================================
+# 2. Load Test Data
 # =====================================
 
 print("Loading test data...")
 
-X_test = np.load("data/processed/X_test.npy")
-y_test = np.load("data/processed/y_test.npy")
+for file_path in [X_TEST_PATH, Y_TEST_PATH, MODEL_PATH]:
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"Required file not found: {file_path}"
+        )
+
+X_test = np.load(X_TEST_PATH)
+y_test = np.load(Y_TEST_PATH)
 
 print("Test data loaded successfully!")
 print("X_test shape:", X_test.shape)
@@ -35,18 +57,44 @@ print("y_test shape:", y_test.shape)
 
 
 # =====================================
-# 2. Load Trained Model
+# 3. Validate Test Data
+# =====================================
+
+if X_test.ndim != 2 or X_test.shape[1] != 41:
+    raise ValueError("X_test must have shape (samples, 41).")
+
+if y_test.ndim != 1:
+    raise ValueError("y_test must be a one-dimensional array.")
+
+if len(X_test) != len(y_test):
+    raise ValueError("X_test and y_test sample counts do not match.")
+
+if len(y_test) == 0:
+    raise ValueError("Test dataset is empty.")
+
+if not np.isin(y_test, range(6)).all():
+    raise ValueError("y_test contains invalid emotion labels.")
+
+
+# =====================================
+# 4. Load Trained Model
 # =====================================
 
 print("\nLoading trained model...")
 
-model = tf.keras.models.load_model("models/emotion_model.keras")
+model = tf.keras.models.load_model(MODEL_PATH)
 
 print("Model loaded successfully!")
 
+if model.input_shape[-1] != X_test.shape[1]:
+    raise ValueError("Model input shape does not match test data.")
+
+if model.output_shape[-1] != 6:
+    raise ValueError("Model must output exactly 6 emotion classes.")
+
 
 # =====================================
-# 3. Evaluate Model
+# 5. Evaluate Model
 # =====================================
 
 print("\nEvaluating model...")
@@ -62,7 +110,7 @@ print("Test Accuracy:", round(test_accuracy, 4))
 
 
 # =====================================
-# 4. Make Predictions
+# 6. Make Predictions
 # =====================================
 
 print("\nMaking predictions...")
@@ -75,16 +123,19 @@ print("Predictions completed!")
 
 
 # =====================================
-# 5. Calculate Accuracy
+# 7. Calculate Accuracy
 # =====================================
 
 accuracy = accuracy_score(y_test, y_pred)
 
 print("\nFinal Accuracy:", round(accuracy, 4))
 
+if not np.isclose(test_accuracy, accuracy, atol=1e-4):
+    print("Warning: Evaluation accuracy and prediction accuracy differ.")
+
 
 # =====================================
-# 6. Classification Report
+# 8. Classification Report
 # =====================================
 
 emotion_names = [
@@ -109,7 +160,7 @@ print(report)
 
 
 # =====================================
-# 7. Confusion Matrix
+# 9. Confusion Matrix
 # =====================================
 
 matrix = confusion_matrix(
@@ -123,12 +174,14 @@ print(matrix)
 
 
 # =====================================
-# 8. Save Evaluation Results
+# 10. Save Evaluation Results
 # =====================================
 
-os.makedirs("reports", exist_ok=True)
+REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-with open("reports/evaluation_results.txt", "w", encoding="utf-8") as file:
+report_path = REPORTS_DIR / "evaluation_results.txt"
+
+with open(report_path, "w", encoding="utf-8") as file:
 
     file.write("EMOTION DETECTION MODEL - EVALUATION RESULTS\n")
     file.write("=" * 50 + "\n\n")
@@ -146,4 +199,4 @@ with open("reports/evaluation_results.txt", "w", encoding="utf-8") as file:
     file.write(str(matrix))
 
 print("\nEvaluation results saved successfully!")
-print("File location: reports/evaluation_results.txt")
+print(f"File location: {report_path}")

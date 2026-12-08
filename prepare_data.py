@@ -1,7 +1,8 @@
-import pandas as pd
-import numpy as np
+from pathlib import Path
 import pickle
-import os
+
+import numpy as np
+import pandas as pd
 
 from tensorflow.keras.preprocessing.text import Tokenizer
 from tensorflow.keras.preprocessing.sequence import pad_sequences
@@ -11,19 +12,54 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 # 1. Project settings
 # -----------------------------------
 
+BASE_DIR = Path(__file__).resolve().parent
+
+DATA_DIR = BASE_DIR / "data"
+PROCESSED_DIR = DATA_DIR / "processed"
+
 MAX_LENGTH = 41
 
-os.makedirs("data/processed", exist_ok=True)
+PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # -----------------------------------
 # 2. Load datasets
 # -----------------------------------
 
-train_df = pd.read_csv("data/training_clean.csv")
-val_df = pd.read_csv("data/validation_clean.csv")
-test_df = pd.read_csv("data/test_clean.csv")
+def load_dataset(file_name):
 
+    file_path = DATA_DIR / file_name
+
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"Dataset file not found: {file_path}"
+        )
+
+    df = pd.read_csv(file_path)
+
+    required_columns = {"text", "label"}
+
+    if not required_columns.issubset(df.columns):
+        raise ValueError(
+            f"{file_name} must contain columns: text, label"
+        )
+
+    if df.empty:
+        raise ValueError(
+            f"{file_name} is empty."
+        )
+
+    if df["text"].isna().any() or df["label"].isna().any():
+        raise ValueError(
+            f"{file_name} contains missing values."
+        )
+
+    return df
+
+
+train_df = load_dataset("training_clean.csv")
+val_df = load_dataset("validation_clean.csv")
+test_df = load_dataset("test_clean.csv")
 
 # Extract texts and labels
 
@@ -34,7 +70,6 @@ test_texts = test_df["text"].astype(str).tolist()
 y_train = train_df["label"].to_numpy()
 y_val = val_df["label"].to_numpy()
 y_test = test_df["label"].to_numpy()
-
 
 # -----------------------------------
 # 3. Create and train Tokenizer
@@ -84,18 +119,18 @@ X_test = pad_sequences(
 # 6. Save prepared data
 # -----------------------------------
 
-np.save("data/processed/X_train.npy", X_train)
-np.save("data/processed/X_val.npy", X_val)
-np.save("data/processed/X_test.npy", X_test)
+np.save(PROCESSED_DIR / "X_train.npy", X_train)
+np.save(PROCESSED_DIR / "X_val.npy", X_val)
+np.save(PROCESSED_DIR / "X_test.npy", X_test)
 
-np.save("data/processed/y_train.npy", y_train)
-np.save("data/processed/y_val.npy", y_val)
-np.save("data/processed/y_test.npy", y_test)
+np.save(PROCESSED_DIR / "y_train.npy", y_train)
+np.save(PROCESSED_DIR / "y_val.npy", y_val)
+np.save(PROCESSED_DIR / "y_test.npy", y_test)
 
 
 # Save Tokenizer
 
-with open("data/processed/tokenizer.pkl", "wb") as file:
+with open(PROCESSED_DIR / "tokenizer.pkl", "wb") as file:
     pickle.dump(tokenizer, file)
 
 
@@ -126,4 +161,4 @@ print("\nMaximum Sequence Length:", MAX_LENGTH)
 print("\nSample Numerical Sequence:")
 print(X_train[0])
 
-print("\nFiles saved successfully in data/processed/")
+print(f"\nFiles saved successfully in {PROCESSED_DIR}")

@@ -1,9 +1,37 @@
+from pathlib import Path
 import pandas as pd
 
-# Load the original datasets
-train_df = pd.read_csv("data/training.csv")
-validation_df = pd.read_csv("data/validation.csv")
-test_df = pd.read_csv("data/test.csv")
+
+# Project paths
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+
+
+# Load and validate original datasets
+def load_dataset(file_name):
+
+    file_path = DATA_DIR / file_name
+
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"Dataset file not found: {file_path}"
+        )
+
+    df = pd.read_csv(file_path)
+
+    required_columns = {"text", "label"}
+
+    if not required_columns.issubset(df.columns):
+        raise ValueError(
+            f"{file_name} must contain columns: text, label"
+        )
+
+    return df
+
+
+train_df = load_dataset("training.csv")
+validation_df = load_dataset("validation.csv")
+test_df = load_dataset("test.csv")
 
 
 # Remove texts that have different labels
@@ -76,11 +104,11 @@ train_clean = train_clean[
 
 
 # Step 5: Save cleaned datasets
-train_clean.to_csv("data/training_clean.csv", index=False)
+train_clean.to_csv(DATA_DIR / "training_clean.csv", index=False)
 validation_clean.to_csv(
-    "data/validation_clean.csv", index=False
+    DATA_DIR / "validation_clean.csv", index=False
 )
-test_clean.to_csv("data/test_clean.csv", index=False)
+test_clean.to_csv(DATA_DIR / "test_clean.csv", index=False)
 
 
 # Step 6: Display final results
