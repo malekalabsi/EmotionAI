@@ -23,6 +23,17 @@ A text-classification project that predicts one of six emotions from an English 
 6. Evaluate the baseline model and review its classification errors and confidence behavior.
 7. Run the Streamlit application to test new English sentences.
 
+## Application Screenshots
+
+### Main Application
+
+![EmotionAI application demo](images/emotionai-demo.png)
+
+### Emotion Probability Distribution
+
+![EmotionAI emotion probabilities](images/emotionai-probabilities.png)
+
+
 ## Model Architecture
 
 - **Input sequence length:** 41
