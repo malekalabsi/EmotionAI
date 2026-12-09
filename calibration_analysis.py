@@ -15,9 +15,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import log_loss
 
 
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -37,9 +35,7 @@ tf.config.threading.set_intra_op_parallelism_threads(1)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
-# =====================================
 # 2. Validate Required Files
-# =====================================
 
 required_files = [
     PROCESSED_DIR / "X_test.npy",
@@ -55,9 +51,7 @@ for file_path in required_files:
         )
 
 
-# =====================================
 # 3. Load Test Data
-# =====================================
 
 print("Loading test data...")
 
@@ -88,9 +82,7 @@ if not np.isin(y_test, CLASS_LABELS).all():
 print("Test data loaded successfully!")
 
 
-# =====================================
 # 4. Load Trained Model
-# =====================================
 
 print("\nLoading trained model...")
 
@@ -109,9 +101,7 @@ if model.output_shape[-1] != NUM_CLASSES:
 print("Model loaded successfully!")
 
 
-# =====================================
 # 5. Get Prediction Probabilities
-# =====================================
 
 print("\nMaking predictions...")
 
@@ -145,9 +135,7 @@ correct = (y_pred == y_test).astype(int)
 print("Predictions completed!")
 
 
-# =====================================
 # 6. Calculate Calibration Data
-# =====================================
 
 bin_edges = np.linspace(0, 1, NUMBER_OF_BINS + 1)
 
@@ -179,9 +167,7 @@ for i in range(NUMBER_OF_BINS):
     bin_counts.append(count)
 
 
-# =====================================
 # 7. Calculate Expected Calibration Error
-# =====================================
 
 ece = 0
 
@@ -194,9 +180,7 @@ for conf, acc, count in zip(
     ece += (count / len(y_test)) * abs(acc - conf)
 
 
-# =====================================
 # 8. Calculate Log Loss
-# =====================================
 
 test_log_loss = log_loss(
     y_test,
@@ -205,9 +189,7 @@ test_log_loss = log_loss(
 )
 
 
-# =====================================
 # 9. Print Results
-# =====================================
 
 print("\nCalibration Results")
 print("=" * 50)
@@ -231,9 +213,7 @@ for conf, acc, count in zip(
     )
 
 
-# =====================================
 # 10. Create Reliability Diagram
-# =====================================
 
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -275,9 +255,7 @@ print("\nReliability diagram saved successfully!")
 print("File:", diagram_path)
 
 
-# =====================================
 # 11. Save Calibration Results
-# =====================================
 
 report_path = REPORTS_DIR / "calibration_results.txt"
 

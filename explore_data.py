@@ -1,23 +1,15 @@
-
 from pathlib import Path
-
 import pandas as pd
 
 
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
-
 DATA_DIR = BASE_DIR / "data"
-
 NUM_CLASSES = 6
 
 
-# =====================================
 # 2. Load and Validate Dataset
-# =====================================
 
 def load_dataset(file_name, dataset_name):
 
@@ -75,9 +67,7 @@ def load_dataset(file_name, dataset_name):
     return df
 
 
-# =====================================
 # 3. Inspect Duplicates
-# =====================================
 
 def inspect_duplicates(name, df):
 
@@ -111,9 +101,7 @@ def inspect_duplicates(name, df):
         )
 
 
-# =====================================
 # 4. Inspect Overlap Between Datasets
-# =====================================
 
 def inspect_overlap(df_a, df_b, name_a, name_b):
 
@@ -167,9 +155,7 @@ def inspect_overlap(df_a, df_b, name_a, name_b):
         print(comparison.to_string(index=False))
 
 
-# =====================================
 # 5. Load All Datasets
-# =====================================
 
 train_df = load_dataset(
     "training.csv",
@@ -187,20 +173,14 @@ test_df = load_dataset(
 )
 
 
-# =====================================
 # 6. Inspect Duplicates Inside Datasets
-# =====================================
 
 inspect_duplicates("Training", train_df)
-
 inspect_duplicates("Validation", validation_df)
-
 inspect_duplicates("Test", test_df)
 
 
-# =====================================
 # 7. Inspect Overlap Between Datasets
-# =====================================
 
 inspect_overlap(
     train_df,

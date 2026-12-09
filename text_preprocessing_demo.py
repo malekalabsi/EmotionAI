@@ -1,18 +1,11 @@
-
-# =====================================
 # 1. Original Sentences
-# =====================================
-
 sentences = [
     "I feel happy",
     "I feel sad",
     "I love today"
 ]
 
-
-# =====================================
 # 2. Tokenization
-# =====================================
 
 all_words = []
 
@@ -26,9 +19,7 @@ print("All words:")
 print(all_words)
 
 
-# =====================================
 # 3. Create Vocabulary
-# =====================================
 
 vocabulary = {}
 
@@ -42,9 +33,7 @@ print("\nVocabulary:")
 print(vocabulary)
 
 
-# =====================================
 # 4. Convert Sentence into Numbers
-# =====================================
 
 sentence = "I feel happy"
 
@@ -69,9 +58,7 @@ print("Numerical sequence:")
 print(sequence)
 
 
-# =====================================
 # 5. Apply Padding
-# =====================================
 
 MAX_LENGTH = 5
 
@@ -85,9 +72,7 @@ print("\nPadded sequence:")
 print(padded_sequence)
 
 
-# =====================================
 # 6. Verify Results
-# =====================================
 
 print("\nOriginal sequence length:", len(sequence))
 

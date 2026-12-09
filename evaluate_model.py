@@ -22,9 +22,7 @@ tf.config.threading.set_intra_op_parallelism_threads(1)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
-# =====================================
 # 1. Project Paths
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -36,9 +34,7 @@ X_TEST_PATH = PROCESSED_DIR / "X_test.npy"
 Y_TEST_PATH = PROCESSED_DIR / "y_test.npy"
 
 
-# =====================================
 # 2. Load Test Data
-# =====================================
 
 print("Loading test data...")
 
@@ -56,9 +52,7 @@ print("X_test shape:", X_test.shape)
 print("y_test shape:", y_test.shape)
 
 
-# =====================================
 # 3. Validate Test Data
-# =====================================
 
 if X_test.ndim != 2 or X_test.shape[1] != 41:
     raise ValueError("X_test must have shape (samples, 41).")
@@ -76,9 +70,7 @@ if not np.isin(y_test, range(6)).all():
     raise ValueError("y_test contains invalid emotion labels.")
 
 
-# =====================================
 # 4. Load Trained Model
-# =====================================
 
 print("\nLoading trained model...")
 
@@ -93,9 +85,7 @@ if model.output_shape[-1] != 6:
     raise ValueError("Model must output exactly 6 emotion classes.")
 
 
-# =====================================
 # 5. Evaluate Model
-# =====================================
 
 print("\nEvaluating model...")
 
@@ -109,9 +99,7 @@ print("\nTest Loss:", round(test_loss, 4))
 print("Test Accuracy:", round(test_accuracy, 4))
 
 
-# =====================================
 # 6. Make Predictions
-# =====================================
 
 print("\nMaking predictions...")
 
@@ -122,9 +110,7 @@ y_pred = np.argmax(predictions, axis=1)
 print("Predictions completed!")
 
 
-# =====================================
 # 7. Calculate Accuracy
-# =====================================
 
 accuracy = accuracy_score(y_test, y_pred)
 
@@ -134,9 +120,7 @@ if not np.isclose(test_accuracy, accuracy, atol=1e-4):
     print("Warning: Evaluation accuracy and prediction accuracy differ.")
 
 
-# =====================================
 # 8. Classification Report
-# =====================================
 
 emotion_names = [
     "Sadness",
@@ -159,9 +143,7 @@ print("\nClassification Report:")
 print(report)
 
 
-# =====================================
 # 9. Confusion Matrix
-# =====================================
 
 matrix = confusion_matrix(
     y_test,
@@ -173,9 +155,7 @@ print("\nConfusion Matrix:")
 print(matrix)
 
 
-# =====================================
 # 10. Save Evaluation Results
-# =====================================
 
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 

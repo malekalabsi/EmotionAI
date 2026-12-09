@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -13,9 +12,7 @@ import pandas as pd
 import tensorflow as tf
 
 
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -38,17 +35,13 @@ EMOTION_NAMES = {
 }
 
 
-# =====================================
 # 2. TensorFlow Configuration
-# =====================================
 
 tf.config.threading.set_intra_op_parallelism_threads(1)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
-# =====================================
 # 3. Load Test Data
-# =====================================
 
 print("Loading test data...")
 
@@ -124,9 +117,7 @@ print("Test input shape:", X_test.shape)
 print("Test labels shape:", y_test.shape)
 
 
-# =====================================
 # 4. Load Trained Model
-# =====================================
 
 print("\nLoading trained model...")
 
@@ -141,9 +132,7 @@ if model.output_shape[-1] != NUM_CLASSES:
 print("Model loaded successfully!")
 
 
-# =====================================
 # 5. Make Predictions
-# =====================================
 
 print("\nMaking predictions...")
 
@@ -160,9 +149,7 @@ y_pred = np.argmax(predictions, axis=1)
 print("Predictions completed!")
 
 
-# =====================================
 # 6. Find Incorrect Predictions
-# =====================================
 
 print("\nAnalyzing prediction errors...")
 
@@ -185,9 +172,7 @@ print("Incorrect predictions:", len(errors_df))
 print("Correct predictions:", len(y_test) - len(errors_df))
 
 
-# =====================================
 # 7. Analyze Most Common Errors
-# =====================================
 
 print("\nMost Common Classification Errors:")
 
@@ -198,9 +183,7 @@ error_counts = errors_df.groupby(
 print(error_counts)
 
 
-# =====================================
 # 8. Save Error Analysis
-# =====================================
 
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 

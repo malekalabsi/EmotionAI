@@ -1,7 +1,4 @@
-
-# =====================================
 # 1. Original Sequences
-# =====================================
 
 sequences = [
     [1, 2, 3],
@@ -10,9 +7,7 @@ sequences = [
 ]
 
 
-# =====================================
 # 2. Find the Longest Sequence
-# =====================================
 
 max_length = max(
     len(sequence) for sequence in sequences
@@ -21,9 +16,7 @@ max_length = max(
 print("Maximum length:", max_length)
 
 
-# =====================================
 # 3. Apply Padding
-# =====================================
 
 padded_sequences = []
 
@@ -40,9 +33,7 @@ for sequence in sequences:
     padded_sequences.append(padded_sequence)
 
 
-# =====================================
 # 4. Display Results
-# =====================================
 
 print("\nOriginal sequences:")
 
@@ -56,9 +47,7 @@ for sequence in padded_sequences:
     print(sequence)
 
 
-# =====================================
 # 5. Verify Sequence Lengths
-# =====================================
 
 print("\nSequence Length Verification:")
 

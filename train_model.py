@@ -1,6 +1,4 @@
-# -----------------------------------
 # 1. Limit CPU and memory-related threads
-# -----------------------------------
 
 import os
 
@@ -10,9 +8,7 @@ os.environ["MKL_NUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 
-# -----------------------------------
 # 2. Import libraries
-# -----------------------------------
 
 from pathlib import Path
 import pickle
@@ -38,9 +34,7 @@ tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
 
-# -----------------------------------
 # 3. Load prepared data and tokenizer
-# -----------------------------------
 
 required_files = [
     "X_train.npy",
@@ -73,9 +67,7 @@ print("Training data loaded:", X_train.shape)
 print("Validation data loaded:", X_val.shape)
 
 
-# -----------------------------------
 # 4. Model settings
-# -----------------------------------
 
 # Derive vocabulary size from the same tokenizer used for preprocessing.
 # +1 reserves index 0 for padding.
@@ -116,9 +108,7 @@ if int(max(X_train.max(), X_val.max())) >= VOCAB_SIZE:
     )
 
 
-# -----------------------------------
 # 5. Build the model
-# -----------------------------------
 
 model = Sequential([
 
@@ -140,9 +130,7 @@ model = Sequential([
 ])
 
 
-# -----------------------------------
 # 6. Compile the model
-# -----------------------------------
 
 model.compile(
     optimizer="adam",
@@ -151,9 +139,7 @@ model.compile(
 )
 
 
-# -----------------------------------
 # 7. Early Stopping
-# -----------------------------------
 
 early_stopping = EarlyStopping(
     monitor="val_loss",
@@ -162,11 +148,9 @@ early_stopping = EarlyStopping(
 )
 
 
-# -----------------------------------
 # 8. Train the model
-# -----------------------------------
 
-print("\nStarting model training...\n")
+print("\nStarting model training\n")
 
 history = model.fit(
     X_train,
@@ -179,12 +163,10 @@ history = model.fit(
 )
 
 
-# -----------------------------------
 # 9. Save the trained model
-# -----------------------------------
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 model.save(MODEL_PATH)
 
-print("\nModel saved successfully!")
+print("\nModel saved successfully")

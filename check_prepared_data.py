@@ -12,9 +12,7 @@ import pickle
 import numpy as np
 
 
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -27,9 +25,7 @@ NUM_CLASSES = 6
 CLASS_LABELS = list(range(NUM_CLASSES))
 
 
-# =====================================
 # 2. Validate Required Files
-# =====================================
 
 required_files = [
     PROCESSED_DIR / "X_train.npy",
@@ -49,9 +45,7 @@ for file_path in required_files:
         )
 
 
-# =====================================
 # 3. Load Prepared Datasets
-# =====================================
 
 X_train = np.load(PROCESSED_DIR / "X_train.npy")
 X_val = np.load(PROCESSED_DIR / "X_val.npy")
@@ -65,9 +59,7 @@ with open(TOKENIZER_PATH, "rb") as file:
     tokenizer = pickle.load(file)
 
 
-# =====================================
 # 4. Validate Tokenizer
-# =====================================
 
 if not hasattr(tokenizer, "word_index"):
     raise ValueError(
@@ -97,9 +89,7 @@ if not all(
     )
 
 
-# =====================================
 # 5. Check Dataset Dimensions
-# =====================================
 
 datasets = {
     "Training": (X_train, y_train),

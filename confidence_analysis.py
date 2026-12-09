@@ -15,9 +15,7 @@ tf.config.threading.set_intra_op_parallelism_threads(1)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
 
-# =====================================
 # 1. Load Test Data
-# =====================================
 
 print("Loading test data...")
 
@@ -32,9 +30,7 @@ if len(test_df) != len(y_test):
 print("Test data loaded successfully!")
 
 
-# =====================================
 # 2. Load Trained Model
-# =====================================
 
 print("\nLoading trained model...")
 
@@ -45,9 +41,7 @@ model = tf.keras.models.load_model(
 print("Model loaded successfully!")
 
 
-# =====================================
 # 3. Make Predictions
-# =====================================
 
 print("\nMaking predictions...")
 
@@ -62,9 +56,7 @@ confidence = np.max(probabilities, axis=1)
 print("Predictions completed!")
 
 
-# =====================================
 # 4. Define Emotion Names
-# =====================================
 
 emotion_names = [
     "Sadness",
@@ -76,9 +68,7 @@ emotion_names = [
 ]
 
 
-# =====================================
 # 5. Get Top Two Probabilities
-# =====================================
 
 sorted_probabilities = np.sort(probabilities, axis=1)
 
@@ -89,9 +79,7 @@ second_highest_probability = sorted_probabilities[:, -2]
 confidence_gap = highest_probability - second_highest_probability
 
 
-# =====================================
 # 6. Create Results DataFrame
-# =====================================
 
 results_df = pd.DataFrame({
     "Actual Emotion": [
@@ -112,9 +100,7 @@ for index, emotion in enumerate(emotion_names):
     results_df[f"{emotion} Probability"] = probabilities[:, index]
 
 
-# =====================================
 # 7. Analyze Correct and Incorrect Predictions
-# =====================================
 
 print("\nConfidence Analysis")
 print("=" * 50)
@@ -146,9 +132,7 @@ print("Incorrect predictions:",
       round(incorrect_df["Confidence Gap"].mean(), 4))
 
 
-# =====================================
 # 8. Analyze High-Confidence Errors
-# =====================================
 
 high_confidence_errors = incorrect_df[
     incorrect_df["Confidence"] >= 0.80
@@ -165,9 +149,7 @@ print("Low-Confidence Errors (less than 50%):",
       len(low_confidence_errors))
 
 
-# =====================================
 # 9. Display Most Confusing Examples
-# =====================================
 
 print("\nExamples of High-Confidence Errors:")
 print("-" * 50)
@@ -201,9 +183,7 @@ print(
 )
 
 
-# =====================================
 # 10. Save Results
-# =====================================
 
 os.makedirs("reports", exist_ok=True)
 

@@ -53,7 +53,7 @@ The original dataset files are not included in this repository.
 
 To reproduce the project, download the three Parquet files (`train`, `validation`, and `test`) from the [official Hugging Face dataset page](https://huggingface.co/datasets/dair-ai/emotion).
 
-Place the downloaded files inside the `data/` directory:
+Create a `data/` directory in the project root (it is not included in the repository), then place the downloaded files inside it:
 
 ```text
 data/
@@ -277,9 +277,10 @@ python evaluate_model.py
 
 `build_model.py` displays the model architecture; `train_model.py` builds, trains, and saves the model itself.
 
-The saved model and reports are included so the application can be inspected without retraining. Retraining overwrites `models/emotion_model.keras`, so keep a backup if you want to preserve the current baseline.
+The saved models are included, but the tokenizer and the data files are generated locally (see "Prepare the Data and Tokenizer"). 
+Retraining overwrites `models/emotion_model.keras`, so keep a backup if you want to preserve the current baseline.
 
-These commands overwrite generated data files, processed arrays, the tokenizer, model, and evaluation reports. Keep backups if you want to preserve the current results.
+These commands also overwrite generated data files, processed arrays, the tokenizer, and evaluation reports.
 
 ## Notes
 

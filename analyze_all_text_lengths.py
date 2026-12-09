@@ -1,12 +1,7 @@
-
 from pathlib import Path
-
 import pandas as pd
 
-
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -15,9 +10,7 @@ DATA_DIR = BASE_DIR / "data"
 MAX_LENGTH = 41
 
 
-# =====================================
 # 2. Dataset Analysis Function
-# =====================================
 
 def analyze_dataset(file_path, dataset_name):
 
@@ -93,9 +86,7 @@ def analyze_dataset(file_path, dataset_name):
     )
 
 
-# =====================================
 # 3. Analyze All Datasets
-# =====================================
 
 analyze_dataset(
     DATA_DIR / "training_clean.csv",

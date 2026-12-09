@@ -8,23 +8,17 @@ from tensorflow.keras.preprocessing.text import Tokenizer
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 
 
-# -----------------------------------
 # 1. Project settings
-# -----------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
 
 DATA_DIR = BASE_DIR / "data"
 PROCESSED_DIR = DATA_DIR / "processed"
-
 MAX_LENGTH = 41
-
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 
-# -----------------------------------
 # 2. Load datasets
-# -----------------------------------
 
 def load_dataset(file_name):
 
@@ -71,27 +65,21 @@ y_train = train_df["label"].to_numpy()
 y_val = val_df["label"].to_numpy()
 y_test = test_df["label"].to_numpy()
 
-# -----------------------------------
 # 3. Create and train Tokenizer
-# -----------------------------------
 
 tokenizer = Tokenizer(oov_token="<OOV>")
 
 tokenizer.fit_on_texts(train_texts)
 
 
-# -----------------------------------
 # 4. Convert texts into sequences
-# -----------------------------------
 
 train_sequences = tokenizer.texts_to_sequences(train_texts)
 val_sequences = tokenizer.texts_to_sequences(val_texts)
 test_sequences = tokenizer.texts_to_sequences(test_texts)
 
 
-# -----------------------------------
 # 5. Apply Padding
-# -----------------------------------
 
 X_train = pad_sequences(
     train_sequences,
@@ -115,9 +103,7 @@ X_test = pad_sequences(
 )
 
 
-# -----------------------------------
 # 6. Save prepared data
-# -----------------------------------
 
 np.save(PROCESSED_DIR / "X_train.npy", X_train)
 np.save(PROCESSED_DIR / "X_val.npy", X_val)
@@ -134,9 +120,7 @@ with open(PROCESSED_DIR / "tokenizer.pkl", "wb") as file:
     pickle.dump(tokenizer, file)
 
 
-# -----------------------------------
 # 7. Display results
-# -----------------------------------
 
 print("=" * 45)
 print("DATA PREPARATION COMPLETED")

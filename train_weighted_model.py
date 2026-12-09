@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -15,9 +14,7 @@ from sklearn.utils.class_weight import compute_class_weight
 from sklearn.metrics import classification_report
 
 
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -45,21 +42,16 @@ EMOTION_NAMES = [
 EXPECTED_CLASSES = np.arange(NUM_CLASSES)
 
 
-# =====================================
 # 2. Reproducibility and Thread Limits
-# =====================================
 
 tf.config.threading.set_intra_op_parallelism_threads(1)
 tf.config.threading.set_inter_op_parallelism_threads(1)
-
 tf.keras.utils.set_random_seed(42)
 
 
-# =====================================
 # 3. Load Training and Validation Data
-# =====================================
 
-print("Loading datasets...")
+print("Loading datasets")
 
 required_files = [
     PROCESSED_DIR / "X_train.npy",
@@ -117,11 +109,9 @@ if not np.array_equal(np.unique(y_train), EXPECTED_CLASSES):
     raise ValueError("All six emotion classes must exist in training data.")
 
 
-# =====================================
 # 4. Calculate Class Weights
-# =====================================
 
-print("\nCalculating class weights...")
+print("\nCalculating class weights")
 
 weights = compute_class_weight(
     class_weight="balanced",
@@ -140,11 +130,9 @@ for class_id, weight in class_weights.items():
     print(f"{EMOTION_NAMES[class_id]}: {weight:.4f}")
 
 
-# =====================================
 # 5. Load Original Model
-# =====================================
 
-print("\nLoading original model...")
+print("\nLoading original model")
 
 baseline_model = tf.keras.models.load_model(
     BASELINE_MODEL_PATH
@@ -159,9 +147,7 @@ if baseline_model.output_shape[-1] != NUM_CLASSES:
 print("Original model loaded successfully!")
 
 
-# =====================================
 # 6. Evaluate Original Model on Validation
-# =====================================
 
 print("\nEvaluating original model on validation data...")
 
@@ -188,9 +174,7 @@ print("\nOriginal Model - Validation Report")
 print(baseline_report)
 
 
-# =====================================
 # 7. Create a New Model
-# =====================================
 
 print("\nCreating a new model...")
 
@@ -208,9 +192,7 @@ weighted_model.compile(
 print("New model created successfully!")
 
 
-# =====================================
 # 8. Train with Class Weights
-# =====================================
 
 print("\nTraining weighted model...")
 
@@ -232,9 +214,7 @@ weighted_model.fit(
 )
 
 
-# =====================================
 # 9. Save New Model
-# =====================================
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -242,12 +222,10 @@ weighted_model.save(
     WEIGHTED_MODEL_PATH
 )
 
-print("\nWeighted model saved successfully!")
+print("\nWeighted model saved successfully")
 
 
-# =====================================
 # 10. Evaluate Weighted Model on Validation
-# =====================================
 
 print("\nEvaluating weighted model on validation data...")
 
@@ -274,9 +252,7 @@ print("\nWeighted Model - Validation Report")
 print(weighted_report)
 
 
-# =====================================
 # 11. Compare Both Models
-# =====================================
 
 baseline_metrics = classification_report(
     y_val,
@@ -337,9 +313,7 @@ for item in metrics_to_compare:
     )
 
 
-# =====================================
 # 12. Save Comparison Results
-# =====================================
 
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -357,5 +331,5 @@ with open(
     file.write("=" * 60 + "\n")
     file.write(weighted_report)
 
-print("\nComparison report saved successfully!")
+print("\nComparison report saved successfully")
 print(f"File: {REPORT_PATH}")

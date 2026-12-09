@@ -1,12 +1,8 @@
-
 import streamlit as st
-
 from predict import predict_emotion, LABELS
 
 
-# -----------------------------------
 # 1. Page configuration
-# -----------------------------------
 
 st.set_page_config(
     page_title="Emotion AI",
@@ -15,9 +11,7 @@ st.set_page_config(
 )
 
 
-# -----------------------------------
 # 2. Page title
-# -----------------------------------
 
 st.title("😊 Emotion AI")
 
@@ -29,9 +23,7 @@ st.write(
 )
 
 
-# -----------------------------------
 # 3. User input
-# -----------------------------------
 
 user_text = st.text_area(
     "Enter your text:",
@@ -40,9 +32,7 @@ user_text = st.text_area(
 )
 
 
-# -----------------------------------
 # 4. Prediction button
-# -----------------------------------
 
 if st.button("Analyze Emotion", use_container_width=True):
 
@@ -98,9 +88,7 @@ if st.button("Analyze Emotion", use_container_width=True):
             )
 
 
-# -----------------------------------
 # 5. Footer
-# -----------------------------------
 
 st.divider()
 
@@ -109,9 +97,7 @@ st.caption(
 )
 
 
-# -----------------------------------
 # 6. Run instructions
-# -----------------------------------
 
 # Activate environment:
 # .\.venv\Scripts\Activate.ps1

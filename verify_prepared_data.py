@@ -1,12 +1,8 @@
-
 from pathlib import Path
-
 import numpy as np
 
 
-# =====================================
 # 1. Configuration
-# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -24,9 +20,7 @@ EMOTION_NAMES = {
 }
 
 
-# =====================================
 # 2. Load and Validate Labels
-# =====================================
 
 def load_labels(file_name, dataset_name):
 
@@ -62,9 +56,7 @@ def load_labels(file_name, dataset_name):
     return labels
 
 
-# =====================================
 # 3. Load All Datasets
-# =====================================
 
 datasets = {
     "Training": load_labels("y_train.npy", "Training"),
@@ -73,9 +65,7 @@ datasets = {
 }
 
 
-# =====================================
 # 4. Analyze Class Distribution
-# =====================================
 
 print("=" * 45)
 print("EMOTION CLASS DISTRIBUTION")
@@ -117,4 +107,4 @@ for dataset_name, labels in datasets.items():
         len(unique_labels) == NUM_CLASSES
     )
 
-print("\nClass distribution verification completed!")
+print("\nClass distribution verification completed")
