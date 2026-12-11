@@ -53,7 +53,7 @@ The original dataset files are not included in this repository.
 
 To reproduce the project, download the three Parquet files (`train`, `validation`, and `test`) from the [official Hugging Face dataset page](https://huggingface.co/datasets/dair-ai/emotion).
 
-Create a `data/` directory in the project root (it is not included in the repository), then place the downloaded files inside it:
+Place the downloaded files inside the `data/` directory (it already exists in the cloned repository because it contains the included tokenizer file):
 
 ```text
 data/
@@ -173,7 +173,7 @@ This review is small and subjective. It does not establish that the dataset cont
 
 ```text
 project_EmotionAI/
-├── data/                         # Local data; not tracked by Git
+├── data/                         # Local data; not tracked by Git (except tokenizer.pkl)
 │   ├── training.csv
 │   ├── validation.csv
 │   ├── test.csv
@@ -181,7 +181,7 @@ project_EmotionAI/
 │   └── processed/
 │       ├── X_*.npy
 │       ├── y_*.npy
-│       └── tokenizer.pkl
+│       └── tokenizer.pkl         # Included in the repository for the deployed app
 ├── models/
 │   ├── emotion_model.keras
 │   └── emotion_model_weighted.keras
@@ -211,7 +211,7 @@ project_EmotionAI/
 └── README.md                     # Project documentation
 ```
 
-**Note:** The `data/` directory and generated files containing original dataset text (such as `incorrect_predictions.csv` and `incorrect_predictions_with_confidence.csv`) are kept locally and are not included in the repository. Selected model evaluation and analysis reports are included in the repository.
+**Note:** The `data/` directory (except `data/processed/tokenizer.pkl`, which is included so the deployed application can run) and generated files containing original dataset text (such as `incorrect_predictions.csv` and `incorrect_predictions_with_confidence.csv`) are kept locally and are not included in the repository. Selected model evaluation and analysis reports are included in the repository.
 
 ## Requirements
 
@@ -237,7 +237,7 @@ If the virtual environment already exists, activate it instead of creating it ag
 
 ## Prepare the Data and Tokenizer
 
-Before running the application for the first time, complete the dataset download and conversion steps described in the Dataset section. Make sure the generated CSV files are available inside `data/`.
+The saved models and the fitted tokenizer are included in the repository, so the application can run without the dataset (see "Run the Application"). The steps below are only needed to rebuild the prepared data or retrain the model. Before running them, complete the dataset download and conversion steps described in the Dataset section, and make sure the generated CSV files are available inside `data/`.
 
 Run the following commands from the project root:
 
@@ -246,13 +246,13 @@ python clean_data.py
 python prepare_data.py
 ```
 
-These steps generate the cleaned datasets, processed NumPy arrays, and the fitted Tokenizer required by the application and training scripts.
+These steps generate the cleaned datasets, processed NumPy arrays, and the fitted Tokenizer used by the training scripts.
 
-The tokenizer is generated locally and is not included in this repository. To ensure compatibility with the saved model, it must be regenerated using the same cleaned training dataset, preprocessing steps, and tokenizer settings used during model training.
+The fitted Tokenizer (`data/processed/tokenizer.pkl`) is included in the repository so the deployed application can run without the dataset. Running `prepare_data.py` regenerates it from the cleaned training data. To stay compatible with the saved model, it must be generated using the same cleaned training dataset, preprocessing steps, and tokenizer settings used during training.
 
 ## Run the Application
 
-After preparing the data and generating the Tokenizer, run:
+Run:
 
 ```powershell
 streamlit run app.py
@@ -277,8 +277,7 @@ python evaluate_model.py
 
 `build_model.py` displays the model architecture; `train_model.py` builds, trains, and saves the model itself.
 
-The saved models are included, but the tokenizer and the data files are generated locally (see "Prepare the Data and Tokenizer"). 
-Retraining overwrites `models/emotion_model.keras`, so keep a backup if you want to preserve the current baseline.
+The saved models and the fitted tokenizer are included, so the application can run without retraining. The dataset files are not included (see the Dataset section). Retraining overwrites `models/emotion_model.keras`, so keep a backup if you want to preserve the current baseline.
 
 These commands also overwrite generated data files, processed arrays, the tokenizer, and evaluation reports.
 
